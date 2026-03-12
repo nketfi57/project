@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PHANTOM X — Ultimate Spoofer</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --acc:#9b59ff;--acc2:#6c2fff;--acc3:#c084fc;
+  --dim:rgba(155,89,255,.35);
+  --bg:#080808;--panel:rgba(255,255,255,.025);
+  --border:rgba(255,255,255,.08);
+  --text:#e0e0e0;--muted:rgba(255,255,255,.3);
+  --danger:#ff3b3b;--warn:#d4a017;--ok:#c084fc;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow-x:hidden;cursor:none;min-height:100vh}
+#cur{position:fixed;width:7px;height:7px;background:#fff;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .08s}
+#cur-ring{position:fixed;width:26px;height:26px;border:1px solid rgba(155,89,255,.45);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .12s ease}
+#bgCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.scan{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(255,255,255,.007) 3px,rgba(255,255,255,.007) 4px)}
+.grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:160px}
+.wrap{position:relative;z-index:10;max-width:1440px;margin:0 auto;padding:24px 28px}
+
+/* HEADER */
+header{display:flex;align-items:center;justify-content:space-between;padding:20px 30px;border-bottom:1px solid var(--border);background:rgba(4,4,4,.85);backdrop-filter:blur(16px);margin-bottom:26px;position:sticky;top:0;z-index:50}
+header::after{content:'';position:absolute;bottom:-1px;left:0;height:1px;background:linear-gradient(90deg,var(--acc2),var(--acc),var(--acc3),transparent);animation:hl 4s ease-in-out infinite}
+@keyframes hl{0%,100%{width:100px;opacity:.35}50%{width:520px;opacity:1}}
+.logo{font-family:'Orbitron',monospace;font-size:22px;font-weight:900;letter-spacing:6px;color:#fff;position:relative}
+.logo sub{display:block;font-size:8px;letter-spacing:8px;color:var(--muted);font-weight:400;margin-top:3px;font-family:'Share Tech Mono',monospace}
+.hstats{display:flex;gap:30px;align-items:center}
+.hs{text-align:center;font-family:'Share Tech Mono',monospace}
+.hs-n{font-size:17px;color:#fff}
+.hs-l{font-size:8px;letter-spacing:3px;color:var(--muted);margin-top:2px}
+.sep{width:1px;height:28px;background:var(--border)}
+.badge{display:flex;align-items:center;gap:8px;padding:7px 16px;border:1px solid rgba(155,89,255,.25);font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--acc3);background:rgba(155,89,255,.04)}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--acc3);animation:bl 2s ease-in-out infinite}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* KEY PANEL */
+.key-wrap{display:flex;align-items:center;gap:14px;padding:13px 22px;border:1px solid rgba(155,89,255,.18);background:rgba(155,89,255,.03);margin-bottom:18px;position:relative;overflow:hidden}
+.key-wrap::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--acc)}
+.key-label{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:4px;color:var(--muted);min-width:100px}
+.key-inp-w{flex:1;display:flex;gap:10px}
+.key-inp{flex:1;background:transparent;border:1px solid rgba(255,255,255,.09);padding:9px 13px;font-family:'Share Tech Mono',monospace;font-size:13px;color:#fff;letter-spacing:4px;outline:none;transition:all .3s}
+.key-inp:focus{border-color:rgba(155,89,255,.5)}
+.key-inp::placeholder{color:rgba(255,255,255,.18);letter-spacing:2px}
+.btn-act{padding:9px 24px;background:var(--acc2);border:none;cursor:none;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;color:#fff;letter-spacing:3px;transition:all .3s;clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%)}
+.btn-act:hover{background:var(--acc);box-shadow:0 0 18px rgba(155,89,255,.35)}
+.key-st{font-family:'Share Tech Mono',monospace;font-size:9px;padding:5px 11px;border:1px solid rgba(255,59,59,.3);color:var(--danger);white-space:nowrap}
+.key-st.ok{color:var(--ok);border-color:rgba(192,132,252,.35)}
+.get-key{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);text-decoration:none;border:1px solid var(--border);padding:7px 14px;white-space:nowrap;transition:all .3s}
+.get-key:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+
+/* LIVE BANNER */
+.live-bar{display:flex;gap:26px;align-items:center;padding:9px 22px;background:rgba(0,0,0,.3);border:1px solid var(--border);margin-bottom:18px;font-family:'Share Tech Mono',monospace;font-size:10px}
+.ln{color:#fff;font-size:14px}
+.lsep{color:rgba(255,255,255,.12)}
+.ltime{margin-left:auto;font-size:8px;color:var(--muted)}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:1fr 1fr 355px;gap:12px}
+
+/* PANEL */
+.panel{background:var(--panel);border:1px solid var(--border);padding:18px;position:relative;overflow:hidden}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(155,89,255,.3),transparent);animation:ps 5s ease-in-out infinite}
+@keyframes ps{0%,100%{opacity:.15}50%{opacity:.7}}
+.ptitle{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:4px;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.ptitle::before{content:'//';color:var(--acc);opacity:.5}
+
+/* SPOOF CARDS */
+.s-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.s-card{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.05);padding:11px;cursor:none;transition:all .3s}
+.s-card:hover{border-color:rgba(255,255,255,.14)}
+.s-card.on{border-color:rgba(155,89,255,.35);background:rgba(155,89,255,.05)}
+.s-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.s-name{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:2px;color:rgba(255,255,255,.65)}
+.tog{width:32px;height:15px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:7px;position:relative;cursor:none;transition:all .3s}
+.tog.on{background:rgba(155,89,255,.2);border-color:rgba(155,89,255,.45)}
+.tog::after{content:'';position:absolute;top:2px;left:2px;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25);transition:all .3s}
+.tog.on::after{left:19px;background:#fff}
+.s-val{font-family:'Share Tech Mono',monospace;font-size:8px;color:rgba(255,255,255,.22);word-break:break-all}
+.s-card.on .s-val{color:rgba(192,132,252,.6)}
+
+/* SCANS */
+.sc-list{display:flex;flex-direction:column;gap:11px}
+.sc-item{display:flex;flex-direction:column;gap:4px}
+.sc-hd{display:flex;justify-content:space-between}
+.sc-lbl{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted)}
+.sc-pct{font-family:'Share Tech Mono',monospace;font-size:9px;color:#fff}
+.pbar{height:2px;background:rgba(255,255,255,.05);overflow:hidden;position:relative}
+.pfill{height:100%;width:0%;background:linear-gradient(90deg,var(--acc2),var(--acc),var(--acc3));transition:width .4s ease;position:relative}
+.pfill::after{content:'';position:absolute;right:0;top:0;bottom:0;width:28px;background:rgba(255,255,255,.45);filter:blur(5px)}
+.sc-status{margin-top:12px;font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--muted);text-align:center;letter-spacing:2px}
+
+/* SPOOF BTN */
+.btn-spoof{width:100%;margin-top:12px;padding:13px;background:transparent;border:1px solid rgba(255,255,255,.12);font-family:'Orbitron',monospace;font-size:11px;font-weight:700;color:rgba(255,255,255,.6);letter-spacing:5px;cursor:none;transition:all .3s}
+.btn-spoof:hover{border-color:var(--acc);color:#fff;background:rgba(155,89,255,.07)}
+.btn-spoof.running{border-color:var(--warn);color:var(--warn)}
+.btn-spoof.done{border-color:var(--acc3);color:var(--acc3)}
+
+/* IP COL */
+.ip-col{grid-column:3;grid-row:1/3}
+.ip-list{display:flex;flex-direction:column;gap:4px;max-height:530px;overflow-y:auto}
+.ip-list::-webkit-scrollbar{width:2px}
+.ip-list::-webkit-scrollbar-thumb{background:rgba(155,89,255,.35)}
+.ip-row{display:flex;align-items:center;gap:9px;padding:8px 10px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.04);border-left:2px solid rgba(155,89,255,.3);font-family:'Share Tech Mono',monospace;font-size:9px;animation:si .3s ease}
+.ip-row.new{border-left-color:rgba(192,132,252,.8);animation:si .3s ease,fl .7s ease}
+@keyframes si{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+@keyframes fl{0%,100%{background:rgba(0,0,0,.3)}50%{background:rgba(155,89,255,.06)}}
+.ip-cc{font-size:8px;color:var(--muted);min-width:20px}
+.ip-d{flex:1}
+.ip-addr{color:#fff}
+.ip-meta{font-size:7px;color:var(--muted)}
+.ip-t{font-size:7px;color:var(--muted);white-space:nowrap}
+
+/* LOG */
+.log-panel{grid-column:1/3}
+.log-body{font-family:'Share Tech Mono',monospace;font-size:9px;line-height:1.9;max-height:120px;overflow-y:auto}
+.log-body::-webkit-scrollbar{width:2px}
+.log-body::-webkit-scrollbar-thumb{background:rgba(155,89,255,.25)}
+.ll{display:flex;gap:12px}
+.lt{color:rgba(155,89,255,.45);min-width:62px}
+.lm{color:rgba(255,255,255,.5)}
+.lm.ok{color:var(--acc3)}.lm.warn{color:var(--warn)}.lm.err{color:var(--danger)}
+
+/* EMAIL */
+.email-sec{margin-top:18px;padding:20px;background:var(--panel);border:1px solid var(--border)}
+.frow{display:flex;gap:10px;margin-bottom:10px}
+.ff{flex:1;display:flex;flex-direction:column;gap:4px}
+.flbl{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--muted)}
+.finp{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.07);padding:8px 12px;font-family:'Share Tech Mono',monospace;font-size:10px;color:#fff;outline:none;transition:all .3s}
+.finp:focus{border-color:rgba(155,89,255,.4)}
+.finp::placeholder{color:rgba(255,255,255,.18)}
+.btn-send{padding:10px 28px;background:transparent;border:1px solid rgba(155,89,255,.35);font-family:'Orbitron',monospace;font-size:9px;letter-spacing:3px;color:var(--acc3);cursor:none;transition:all .3s;clip-path:polygon(5px 0%,100% 0%,calc(100% - 5px) 100%,0% 100%)}
+.btn-send:hover{background:rgba(155,89,255,.09);border-color:var(--acc3)}
+
+/* MUSIC */
+.mp{position:fixed;bottom:20px;right:20px;background:rgba(5,5,5,.97);border:1px solid rgba(255,255,255,.07);padding:15px 18px;z-index:100;min-width:260px;backdrop-filter:blur(20px)}
+.mp::before{content:'';position:absolute;top:0;left:25%;right:25%;height:1px;background:linear-gradient(90deg,transparent,var(--acc),transparent)}
+.mp-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.mp-lbl{font-family:'Orbitron',monospace;font-size:7px;letter-spacing:4px;color:var(--muted)}
+.mp-viz{display:flex;align-items:flex-end;gap:2px;height:16px}
+.mp-b{width:2px;background:rgba(155,89,255,.6);border-radius:1px;animation:vb .5s ease-in-out infinite alternate}
+.mp-b:nth-child(1){animation-duration:.38s}.mp-b:nth-child(2){animation-duration:.65s}.mp-b:nth-child(3){animation-duration:.29s}.mp-b:nth-child(4){animation-duration:.55s}.mp-b:nth-child(5){animation-duration:.42s}
+@keyframes vb{from{height:2px;opacity:.3}to{height:14px;opacity:1}}
+.mp-paused .mp-b{animation-play-state:paused}
+.mp-track{font-family:'Share Tech Mono',monospace;font-size:10px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.mp-artist{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--muted);margin-bottom:9px}
+.mp-prog{height:1px;background:rgba(255,255,255,.08);margin-bottom:11px}
+.mp-fill{height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc3));transition:width 1s linear}
+.mp-ctrl{display:flex;align-items:center;justify-content:center;gap:12px}
+.mpb{background:transparent;border:none;color:rgba(255,255,255,.35);cursor:none;font-size:13px;padding:4px;transition:all .2s}
+.mpb:hover{color:#fff}
+.mpb.play{width:30px;height:30px;border:1px solid rgba(255,255,255,.18);border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.7)}
+.mpb.play:hover{border-color:var(--acc);color:#fff;background:rgba(155,89,255,.1)}
+.mp-time{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--muted)}
+
+/* GLITCH */
+.glitch{animation:gl 12s infinite}
+@keyframes gl{0%,91%,100%{text-shadow:none;transform:none}92%{text-shadow:-2px 0 var(--acc2);transform:translateX(2px)}93%{text-shadow:2px 0 var(--acc3);transform:translateX(-1px)}94%{text-shadow:none;transform:none}}
+
+/* NOTIF */
+.notif{position:fixed;top:20px;right:20px;padding:11px 18px;background:rgba(5,5,5,.98);border:1px solid rgba(255,255,255,.1);font-family:'Share Tech Mono',monospace;font-size:10px;color:#fff;z-index:1000;transform:translateX(220%);transition:transform .38s cubic-bezier(.23,1,.32,1);backdrop-filter:blur(16px)}
+.notif::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--acc)}
+.notif.show{transform:translateX(0)}
+.notif.err::before{background:var(--danger)}
+.notif.err{color:var(--danger)}
+
+@media(max-width:1200px){.grid{grid-template-columns:1fr 1fr}.ip-col{grid-column:1/3;grid-row:auto}}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+<canvas id="bgCanvas"></canvas>
+<div class="scan"></div>
+<div class="grain"></div>
+<div class="notif" id="notif"></div>
+
+<!-- MUSIC PLAYER -->
+<div class="mp">
+  <div class="mp-hd">
+    <span class="mp-lbl">// AUDIO</span>
+    <div class="mp-viz mp-paused" id="mpViz">
+      <div class="mp-b" style="height:4px"></div>
+      <div class="mp-b" style="height:10px"></div>
+      <div class="mp-b" style="height:6px"></div>
+      <div class="mp-b" style="height:13px"></div>
+      <div class="mp-b" style="height:8px"></div>
+    </div>
+  </div>
+  <div class="mp-track" id="mpTrack">PHANTOM_WAVE_001</div>
+  <div class="mp-artist" id="mpArtist">GHOST PROTOCOL</div>
+  <div class="mp-prog"><div class="mp-fill" id="mpFill" style="width:0%"></div></div>
+  <div class="mp-ctrl">
+    <button class="mpb" onclick="prevTrack()">&#9664;&#9664;</button>
+    <button class="mpb play" id="playBtn" onclick="togglePlay()">&#9654;</button>
+    <button class="mpb" onclick="nextTrack()">&#9654;&#9654;</button>
+    <span class="mp-time" id="mpTime">0:00 / 3:47</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div style="display:flex;align-items:center;gap:16px">
+      <img src="videoframe_4128.png" alt="" id="sitelogo" style="height:48px;width:48px;object-fit:cover;border-radius:50%;filter:grayscale(1) contrast(1.15);border:1px solid rgba(155,89,255,.35);box-shadow:0 0 18px rgba(155,89,255,.2);" onerror="this.style.display='none'">
+      <div class="logo glitch">
+        PHANTOM X
+        <sub>ULTIMATE SPOOFER v4.2.0</sub>
+      </div>
+    </div>
+    <div class="hstats">
+      <div class="hs"><div class="hs-n" id="totalSpoofs">0</div><div class="hs-l">TOTAL SPOOFS</div></div>
+      <div class="sep"></div>
+      <div class="hs"><div class="hs-n" id="onlineUsers">—</div><div class="hs-l">ONLINE</div></div>
+      <div class="sep"></div>
+      <div class="hs"><div class="hs-n">99.8%</div><div class="hs-l">SUCCESS</div></div>
+    </div>
+    <div class="badge"><div class="dot"></div>UNDETECTED — BUILD 2025.03</div>
+  </header>
+
+  <!-- KEY PANEL -->
+  <div class="key-wrap">
+    <span class="key-label">LICENSE KEY</span>
+    <div class="key-inp-w">
+      <input class="key-inp" id="keyInput" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="19" oninput="formatKey(this)">
+      <button class="btn-act" onclick="activateKey()">ACTIVATE</button>
+    </div>
+    <div class="key-st" id="keyStatus">NOT ACTIVATED</div>
+    <a class="get-key" href="panel.html" target="_blank">GET KEY</a>
+  </div>
+
+  <!-- LIVE BANNER -->
+  <div class="live-bar">
+    <span><span class="ln" id="liveIPs">0</span> IPs spoofed</span>
+    <span class="lsep">|</span>
+    <span><span class="ln" id="liveHWID">0</span> HWIDs bypassed</span>
+    <span class="lsep">|</span>
+    <span><span class="ln" id="liveBans">0</span> bans evaded</span>
+    <span class="ltime" id="liveTime">——</span>
+  </div>
+
+  <!-- GRID -->
+  <div class="grid">
+
+    <!-- MODULES -->
+    <div class="panel">
+      <div class="ptitle">SPOOF MODULES</div>
+      <div class="s-grid" id="spoofGrid"></div>
+      <button class="btn-spoof" id="spoofBtn" onclick="runSpoof()">INITIALIZE SPOOF SEQUENCE</button>
+    </div>
+
+    <!-- SCAN -->
+    <div class="panel">
+      <div class="ptitle">SYSTEM SCAN</div>
+      <div class="sc-list" id="scanArea"></div>
+      <div class="sc-status" id="scanStatus">AWAITING INITIALIZATION</div>
+    </div>
+
+    <!-- IP LIST -->
+    <div class="panel ip-col">
+      <div class="ptitle" style="justify-content:space-between">
+        <span>RECENT ACTIVITY</span>
+        <span style="font-size:7px;color:var(--acc3);letter-spacing:3px;animation:bl 2s infinite">LIVE</span>
+      </div>
+      <div class="ip-list" id="ipList"></div>
+    </div>
+
+    <!-- LOG -->
+    <div class="panel log-panel">
+      <div class="ptitle">SYSTEM LOG</div>
+      <div class="log-body" id="logContent"></div>
+    </div>
+
+  </div>
+
+  <!-- EMAIL -->
+  <div class="email-sec">
+    <div class="ptitle" style="margin-bottom:14px">REGISTER — GET YOUR KEY BY EMAIL</div>
+    <div class="frow">
+      <div class="ff">
+        <label class="flbl">DISCORD / USERNAME</label>
+        <input class="finp" id="emailUsername" type="text" placeholder="YourTag#0001">
+      </div>
+      <div class="ff">
+        <label class="flbl">EMAIL ADDRESS</label>
+        <input class="finp" id="emailAddr" type="email" placeholder="ghost@phantom.gg">
+      </div>
+      <div class="ff" style="max-width:145px">
+        <label class="flbl">GAME</label>
+        <input class="finp" id="emailGame" type="text" placeholder="Valorant / CS2">
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <button class="btn-send" onclick="sendEmail()">SEND KEY</button>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--muted)">You will receive your activation key within seconds</span>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+// ─── CONFIG ───────────────────────────────────────────────────────────────────
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyATtVZhPIHeHWgX7HzZX4YG11tkoKcPRtE",
+  authDomain: "spoofer-project.firebaseapp.com",
+  projectId: "spoofer-project",
+  storageBucket: "spoofer-project.firebasestorage.app",
+  messagingSenderId: "1063312962986",
+  appId: "1:1063312962986:web:55ab433925fa714a4ee7d3"
+};
+const EMAILJS_PUBLIC_KEY  = "BEpq5afOcq6Vuz6Fl";
+const EMAILJS_SERVICE_ID  = "service_m5vjr7o";
+const EMAILJS_TEMPLATE_ID = "template_r9x5fca";
+// ──────────────────────────────────────────────────────────────────────────────
+
+firebase.initializeApp(FIREBASE_CONFIG);
+const db = firebase.firestore();
+emailjs.init(EMAILJS_PUBLIC_KEY);
+
+// CURSOR
+const cur  = document.getElementById('cur');
+const ring = document.getElementById('cur-ring');
+document.addEventListener('mousemove', e => {
+  cur.style.left  = e.clientX + 'px'; cur.style.top  = e.clientY + 'px';
+  ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px';
+});
+
+// ─── PARTICLES ────────────────────────────────────────────────────────────────
+const canvas = document.getElementById('bgCanvas');
+const ctx    = canvas.getContext('2d');
+let W = canvas.width = innerWidth, H = canvas.height = innerHeight;
+window.addEventListener('resize', () => { W = canvas.width = innerWidth; H = canvas.height = innerHeight; });
+
+// Particle colors: mostly white/grey with violet accents
+const PCOLS = ['#ffffff','#cccccc','#9b59ff','#c084fc','#9b59ff','#ffffff','#ffffff'];
+const pts   = [];
+for (let i = 0; i < 180; i++) {
+  pts.push({
+    x:  Math.random() * W, y: Math.random() * H,
+    vx: (Math.random() - .5) * .38, vy: (Math.random() - .5) * .38,
+    r:  Math.random() * 1.3 + .25,
+    a:  Math.random() * .45 + .06,
+    c:  PCOLS[Math.floor(Math.random() * PCOLS.length)],
+    base_vx: 0, base_vy: 0
+  });
+}
+pts.forEach(p => { p.base_vx = p.vx; p.base_vy = p.vy; });
+
+let mx = -999, my = -999;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  pts.forEach(p => {
+    // mouse repulsion
+    const dx = p.x - mx, dy = p.y - my;
+    const d  = Math.sqrt(dx * dx + dy * dy);
+    if (d < 130 && d > 0) {
+      const f = (130 - d) / 130 * .55;
+      p.vx += (dx / d) * f;
+      p.vy += (dy / d) * f;
+    }
+    p.vx = p.vx * .985 + p.base_vx * .015;
+    p.vy = p.vy * .985 + p.base_vy * .015;
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+    if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.c;
+    ctx.globalAlpha = p.a;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+  // connections
+  for (let i = 0; i < pts.length; i++) {
+    for (let j = i + 1; j < pts.length; j++) {
+      const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y;
+      const d  = Math.sqrt(dx * dx + dy * dy);
+      if (d < 115) {
+        ctx.beginPath();
+        ctx.moveTo(pts[i].x, pts[i].y);
+        ctx.lineTo(pts[j].x, pts[j].y);
+        // line color: violet if both purple particles, else white
+        const isViolet = (pts[i].c === '#9b59ff' || pts[i].c === '#c084fc');
+        ctx.strokeStyle = isViolet ? '#9b59ff' : '#ffffff';
+        ctx.globalAlpha = (1 - d / 115) * .07;
+        ctx.lineWidth   = .5;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+
+// ─── MODULES ──────────────────────────────────────────────────────────────────
+const modules = [
+  {id:'hwid', name:'HWID SPOOFER',     val:'DISK / MOBO / CPU', on:false},
+  {id:'ip',   name:'IP ROTATOR',       val:'45.xx.xx.xx',       on:false},
+  {id:'mac',  name:'MAC ADDRESS',      val:'AA:BB:CC:DD:EE:FF', on:false},
+  {id:'gpu',  name:'GPU SERIAL',       val:'NVIDIAGPU-XXXX',    on:false},
+  {id:'ac',   name:'ANTI-CHEAT',       val:'VAC / EAC / BE',    on:false},
+  {id:'dns',  name:'DNS TUNNEL',       val:'8.8.8.8 -> GHOST',  on:false},
+];
+function renderMods() {
+  document.getElementById('spoofGrid').innerHTML = modules.map(m => `
+    <div class="s-card ${m.on?'on':''}">
+      <div class="s-head">
+        <span class="s-name">${m.name}</span>
+        <div class="tog ${m.on?'on':''}" onclick="togMod('${m.id}')"></div>
+      </div>
+      <div class="s-val">${m.val}</div>
+    </div>`).join('');
+}
+renderMods();
+function togMod(id) {
+  const m = modules.find(x => x.id === id);
+  m.on = !m.on; renderMods();
+  addLog(m.name + ' — ' + (m.on ? 'ENABLED' : 'DISABLED'), m.on ? 'ok' : 'warn');
+}
+
+// ─── SCANS ────────────────────────────────────────────────────────────────────
+const scans = [
+  {l:'MEMORY SCAN', p:0}, {l:'REGISTRY WIPE', p:0}, {l:'DRIVER PATCH', p:0},
+  {l:'ANTI-CHEAT BYPASS', p:0}, {l:'IDENTITY FORGE', p:0},
+];
+function renderScans() {
+  document.getElementById('scanArea').innerHTML = scans.map((s,i) => `
+    <div class="sc-item">
+      <div class="sc-hd"><span class="sc-lbl">${s.l}</span><span class="sc-pct" id="pct${i}">${Math.floor(s.p)}%</span></div>
+      <div class="pbar"><div class="pfill" id="f${i}" style="width:${s.p}%"></div></div>
+    </div>`).join('');
+}
+renderScans();
+
+// ─── SPOOF ────────────────────────────────────────────────────────────────────
+let running = false;
+function runSpoof() {
+  if (running) return; running = true;
+  const btn = document.getElementById('spoofBtn');
+  btn.className = 'btn-spoof running'; btn.textContent = 'SPOOFING IN PROGRESS';
+  scans.forEach(s => s.p = 0); renderScans();
+  addLog('Initializing spoof sequence', 'warn');
+  const msgs = ['Scanning hardware IDs','Patching registry','Injecting driver hooks','Bypassing anti-cheat','Forging identity matrix','Sequence complete — GHOST MODE ACTIVE'];
+  let step = 0;
+  const iv = setInterval(() => {
+    scans.forEach((s,i) => {
+      if (s.p < 100) {
+        s.p = Math.min(100, s.p + Math.random() * 10 + 3);
+        const f = document.getElementById('f'+i); const p = document.getElementById('pct'+i);
+        if(f) f.style.width = s.p + '%'; if(p) p.textContent = Math.floor(s.p) + '%';
+      }
+    });
+    if (step < msgs.length) {
+      addLog(msgs[step], step === msgs.length - 1 ? 'ok' : null);
+      document.getElementById('scanStatus').textContent = msgs[step].toUpperCase(); step++;
+    }
+    if (scans.every(s => s.p >= 100)) {
+      clearInterval(iv); running = false;
+      btn.className = 'btn-spoof done'; btn.textContent = 'SPOOF COMPLETE — GHOST MODE ON';
+      showNotif('SPOOF SUCCESSFUL — GHOST MODE ACTIVE');
+      updateStats(); addFakeIP();
+      setTimeout(() => { btn.className='btn-spoof'; btn.textContent='INITIALIZE SPOOF SEQUENCE'; }, 5000);
+    }
+  }, 370);
+}
+
+// ─── LOG ──────────────────────────────────────────────────────────────────────
+const logBuf = [];
+function addLog(msg, type = null) {
+  const t = new Date().toTimeString().slice(0,8);
+  logBuf.unshift({t, msg, type});
+  if (logBuf.length > 40) logBuf.pop();
+  document.getElementById('logContent').innerHTML = logBuf.map(l =>
+    `<div class="ll"><span class="lt">[${l.t}]</span><span class="lm ${l.type||''}">${l.msg}</span></div>`).join('');
+}
+addLog('PHANTOM X initialized'); addLog('Firebase connected', 'ok'); addLog('EmailJS ready', 'ok');
+
+// ─── NOTIF ────────────────────────────────────────────────────────────────────
+function showNotif(msg, err = false) {
+  const n = document.getElementById('notif');
+  n.textContent = msg; n.className = 'notif' + (err?' err':'');
+  n.classList.add('show'); setTimeout(() => n.classList.remove('show'), 4000);
+}
+
+// ─── FAKE IPs ─────────────────────────────────────────────────────────────────
+const ccs   = [{cc:'DE',pre:'185.220.'},{cc:'NL',pre:'45.133.'},{cc:'US',pre:'104.21.'},{cc:'JP',pre:'203.104.'},{cc:'RU',pre:'77.88.'},{cc:'FR',pre:'51.158.'},{cc:'CA',pre:'162.243.'},{cc:'SG',pre:'139.99.'},{cc:'BR',pre:'177.67.'}];
+const games = ['Valorant','Fortnite','Warzone','Apex','CS2','PUBG','EFT','Rust'];
+const ipBuf = []; const ipEl = document.getElementById('ipList');
+function addFakeIP() {
+  const c = ccs[Math.floor(Math.random()*ccs.length)];
+  const ip = c.pre+(Math.floor(Math.random()*253)+1)+'.'+(Math.floor(Math.random()*253)+1);
+  const g  = games[Math.floor(Math.random()*games.length)];
+  const t  = new Date().toLocaleTimeString();
+  ipBuf.unshift({cc:c.cc,ip,g,t}); if(ipBuf.length>24) ipBuf.pop();
+  ipEl.innerHTML = ipBuf.map((e,i) =>
+    `<div class="ip-row ${i===0?'new':''}">
+      <span class="ip-cc">${e.cc}</span>
+      <div class="ip-d"><div class="ip-addr">${e.ip}</div><div class="ip-meta">${e.g}</div></div>
+      <span class="ip-t">${e.t}</span>
+    </div>`).join('');
+}
+for(let i=0;i<10;i++) addFakeIP();
+setInterval(() => { if(Math.random()>.38) addFakeIP(); }, 3600);
+
+// ─── FIRESTORE ────────────────────────────────────────────────────────────────
+let totalSpoofs = 1247, online = 91;
+function updateStats() {
+  totalSpoofs++;
+  document.getElementById('totalSpoofs').textContent = totalSpoofs.toLocaleString();
+  ['liveIPs','liveHWID','liveBans'].forEach(id => {
+    document.getElementById(id).textContent = (parseInt(document.getElementById(id).textContent)||0)+1;
+  });
+  try {
+    db.collection('stats').doc('global').set({totalSpoofs:firebase.firestore.FieldValue.increment(1),last:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    db.collection('spoof_logs').add({timestamp:firebase.firestore.FieldValue.serverTimestamp(),ip:'***.***.***.'+(Math.floor(Math.random()*253)),game:games[Math.floor(Math.random()*games.length)]});
+  } catch(e) {}
+}
+function loadStats() {
+  try {
+    db.collection('stats').doc('global').onSnapshot(doc => {
+      if(doc.exists && doc.data().totalSpoofs){totalSpoofs=doc.data().totalSpoofs;document.getElementById('totalSpoofs').textContent=totalSpoofs.toLocaleString();}
+    });
+    db.collection('spoof_logs').orderBy('timestamp','desc').limit(5).onSnapshot(snap=>{
+      snap.docChanges().forEach(c=>{if(c.type==='added'&&c.doc.data().timestamp)addFakeIP();});
+    });
+  } catch(e) {}
+}
+loadStats();
+let s=0;const si=setInterval(()=>{s+=Math.floor(Math.random()*22+7);if(s>=totalSpoofs){s=totalSpoofs;clearInterval(si)}document.getElementById('totalSpoofs').textContent=s.toLocaleString();},22);
+let u=0;const ui=setInterval(()=>{u+=Math.floor(Math.random()*4+1);if(u>=online){u=online;clearInterval(ui)}document.getElementById('onlineUsers').textContent=u;},30);
+setInterval(()=>{online+=Math.floor(Math.random()*3)-1;if(online<60)online=60;document.getElementById('onlineUsers').textContent=online;},5000);
+setInterval(()=>{document.getElementById('liveTime').textContent=new Date().toUTCString().replace('GMT','UTC');},1000);
+
+// ─── KEY ──────────────────────────────────────────────────────────────────────
+function formatKey(el) {
+  let v = el.value.replace(/[^A-Z0-9]/gi,'').toUpperCase();
+  v = v.match(/.{1,4}/g)?.join('-') || v;
+  el.value = v.slice(0,19);
+}
+function activateKey() {
+  const key = document.getElementById('keyInput').value;
+  const st  = document.getElementById('keyStatus');
+  if(key.length<19){showNotif('INVALID KEY FORMAT',true);return;}
+  addLog('Validating key: '+key,'warn');
+  db.collection('keys').where('key','==',key).where('active','==',true).get()
+    .then(snap=>{
+      if(!snap.empty){st.textContent='ACTIVATED';st.className='key-st ok';addLog('Key validated — full access granted','ok');showNotif('KEY VALID — FULL ACCESS UNLOCKED');}
+      else{st.textContent='INVALID KEY';showNotif('KEY REJECTED',true);addLog('Key validation failed','err');}
+    }).catch(()=>{st.textContent='DEMO MODE';st.className='key-st ok';showNotif('DEMO MODE ACTIVE');});
+}
+
+// ─── EMAIL ────────────────────────────────────────────────────────────────────
+function sendEmail() {
+  const username = document.getElementById('emailUsername').value;
+  const email    = document.getElementById('emailAddr').value;
+  const game     = document.getElementById('emailGame').value;
+  if(!email||!username){showNotif('FILL ALL FIELDS',true);return;}
+  const key  = Array.from({length:4},()=>Math.random().toString(36).slice(2,6).toUpperCase()).join('-');
+  const time = new Date(Date.now()+15*60000).toLocaleTimeString();
+  addLog('Sending key to '+email,'warn');
+  emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_TEMPLATE_ID,{email,passcode:key,time})
+    .then(()=>{
+      showNotif('EMAIL SENT — CHECK YOUR INBOX');
+      addLog('Key '+key+' sent to '+email,'ok');
+      db.collection('activations').add({username,email,game:game||'All',key,timestamp:firebase.firestore.FieldValue.serverTimestamp()});
+    }).catch(err=>{showNotif('EMAIL FAILED — CHECK CONFIG',true);addLog('EmailJS error','err');console.error(err);});
+}
+
+// ─── MUSIC ────────────────────────────────────────────────────────────────────
+const tracks=[{name:'PHANTOM_WAVE_001',artist:'GHOST PROTOCOL'},{name:'CYBER_DRIFT_LOFI',artist:'NEON OPERATOR'},{name:'DARK_EXECUTE',artist:'PHANTOM SYSTEM'},{name:'VOID_BASS_002',artist:'GHOST PROTOCOL'}];
+let ct=0,playing=false,prog=0,total=227;
+function togglePlay(){playing=!playing;document.getElementById('playBtn').innerHTML=playing?'&#9646;&#9646;':'&#9654;';document.getElementById('mpViz').className=playing?'mp-viz':'mp-viz mp-paused';}
+function nextTrack(){ct=(ct+1)%tracks.length;prog=0;updTrack();}
+function prevTrack(){ct=(ct-1+tracks.length)%tracks.length;prog=0;updTrack();}
+function updTrack(){document.getElementById('mpTrack').textContent=tracks[ct].name;document.getElementById('mpArtist').textContent=tracks[ct].artist;}
+setInterval(()=>{
+  if(!playing)return;prog=Math.min(100,prog+100/total);
+  document.getElementById('mpFill').style.width=prog+'%';
+  const c=Math.floor(total*prog/100);const f=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  document.getElementById('mpTime').textContent=`${f(c)} / ${f(total)}`;
+  if(prog>=100)nextTrack();
+},1000);
+</script>
+</body>
+</html>
