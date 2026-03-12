@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PHANTOM X — Key Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --acc:#a855f7;--acc2:#7c3aed;--acc3:#d8b4fe;
+  --bg:#050505;--surface:#0d0d0d;
+  --panel:rgba(255,255,255,.02);--border:rgba(255,255,255,.07);
+  --text:#d4d4d4;--muted:rgba(255,255,255,.28);
+  --danger:#ef4444;--warn:#f59e0b;--ok:#a3e635;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;cursor:none}
+
+#cur{position:fixed;width:6px;height:6px;background:#fff;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%)}
+#cur-ring{position:fixed;width:24px;height:24px;border:1px solid rgba(168,85,247,.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .1s ease}
+#bgCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.scan{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 4px,rgba(255,255,255,.005) 4px,rgba(255,255,255,.005) 5px)}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.5) 100%)}
+
+.wrap{position:relative;z-index:10;max-width:1100px;margin:0 auto;padding:20px 26px}
+
+/* HEADER */
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;border-bottom:1px solid var(--border);background:rgba(5,5,5,.92);backdrop-filter:blur(20px);margin-bottom:22px;position:sticky;top:0;z-index:50}
+header::after{content:'';position:absolute;bottom:-1px;left:0;height:1px;background:linear-gradient(90deg,transparent,var(--acc2),var(--acc),var(--acc3),transparent);animation:hl 5s ease-in-out infinite}
+@keyframes hl{0%,100%{width:60px;opacity:.2}50%{width:400px;opacity:.7}}
+
+.logo-wrap{display:flex;align-items:center;gap:12px}
+.logo-img{width:38px;height:38px;object-fit:cover;border-radius:4px;filter:grayscale(1) contrast(1.2);border:1px solid rgba(168,85,247,.3);box-shadow:0 0 16px rgba(168,85,247,.12)}
+.logo{font-family:'Orbitron',monospace;font-size:18px;font-weight:900;letter-spacing:6px;color:#fff}
+.logo sub{display:block;font-size:7px;letter-spacing:6px;color:var(--muted);font-weight:400;margin-top:2px;font-family:'Share Tech Mono',monospace}
+.back{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--muted);text-decoration:none;border:1px solid var(--border);padding:6px 14px;transition:all .25s;background:rgba(255,255,255,.01)}
+.back:hover{color:#fff;border-color:rgba(168,85,247,.35);background:rgba(168,85,247,.04)}
+
+/* LOGIN */
+#loginScreen{display:flex;align-items:center;justify-content:center;min-height:65vh}
+.login-box{background:var(--surface);border:1px solid var(--border);padding:40px 36px;width:360px;text-align:center;position:relative}
+.login-box::before{content:'';position:absolute;top:0;left:25%;right:25%;height:1px;background:linear-gradient(90deg,transparent,var(--acc),transparent)}
+.login-title{font-family:'Orbitron',monospace;font-size:12px;letter-spacing:5px;margin-bottom:5px;color:#fff}
+.login-sub{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--muted);margin-bottom:24px;letter-spacing:2px}
+.login-inp{width:100%;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.08);padding:12px 14px;font-family:'Share Tech Mono',monospace;font-size:14px;color:#fff;outline:none;margin-bottom:10px;text-align:center;letter-spacing:8px;transition:border-color .25s}
+.login-inp:focus{border-color:rgba(168,85,247,.45)}
+.btn-login{width:100%;padding:12px;background:var(--acc2);border:none;cursor:none;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;color:#fff;letter-spacing:3px;transition:all .25s;clip-path:polygon(7px 0%,100% 0%,calc(100% - 7px) 100%,0% 100%)}
+.btn-login:hover{background:var(--acc);box-shadow:0 0 22px rgba(168,85,247,.3)}
+.login-err{color:var(--danger);font-family:'Share Tech Mono',monospace;font-size:8px;margin-top:8px;display:none;letter-spacing:1px}
+
+/* MAIN */
+#mainPanel{display:none}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.stat-card{background:var(--surface);border:1px solid var(--border);padding:14px 16px;text-align:center;position:relative}
+.stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(168,85,247,.2),transparent)}
+.stat-n{font-family:'Orbitron',monospace;font-size:22px;color:#fff;font-weight:700}
+.stat-l{font-family:'Share Tech Mono',monospace;font-size:7px;letter-spacing:3px;color:var(--muted);margin-top:3px}
+
+/* TWO COL */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+
+/* PANEL */
+.panel{background:var(--panel);border:1px solid var(--border);padding:16px;position:relative;overflow:hidden}
+.panel::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(168,85,247,.15),transparent);animation:ps 6s ease-in-out infinite}
+@keyframes ps{0%,100%{opacity:0}50%{opacity:1}}
+.ptitle{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:4px;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.ptitle-left{display:flex;align-items:center;gap:6px}
+.ptitle-left::before{content:'//';color:var(--acc);opacity:.4}
+
+/* CONTROLS */
+.sel{background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.08);padding:7px 11px;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text);outline:none;cursor:none;transition:border-color .2s}
+.sel:focus{border-color:rgba(168,85,247,.35)}
+.sel option{background:#0d0d0d}
+.inp-sm{background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.08);padding:7px 9px;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text);outline:none;width:65px}
+
+.btn-gen{padding:7px 16px;background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.3);cursor:none;font-family:'Orbitron',monospace;font-size:8px;color:var(--acc3);letter-spacing:2px;transition:all .25s;clip-path:polygon(4px 0%,100% 0%,calc(100% - 4px) 100%,0% 100%)}
+.btn-gen:hover{background:rgba(168,85,247,.18);border-color:var(--acc3)}
+.btn-sm{padding:4px 11px;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.25);cursor:none;font-family:'Orbitron',monospace;font-size:7px;color:var(--acc3);letter-spacing:1px;transition:all .25s}
+.btn-sm:hover{background:rgba(168,85,247,.15)}
+.btn-rev{padding:7px 16px;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.2);cursor:none;font-family:'Orbitron',monospace;font-size:8px;color:var(--danger);letter-spacing:2px;transition:all .25s}
+.btn-rev:hover{background:rgba(239,68,68,.1)}
+.btn-sm-rev{padding:4px 11px;background:rgba(239,68,68,.05);border:1px solid rgba(239,68,68,.15);cursor:none;font-family:'Orbitron',monospace;font-size:7px;color:var(--danger);letter-spacing:1px;transition:all .25s}
+.btn-sm-rev:hover{background:rgba(239,68,68,.1)}
+
+/* GEN ROW */
+.gen-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+
+/* GEN KEY CHIPS */
+.gen-key{display:inline-block;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--acc3);padding:4px 10px;border:1px solid rgba(168,85,247,.2);background:rgba(168,85,247,.05);cursor:none;margin:2px;transition:all .2s;letter-spacing:1px}
+.gen-key:hover{background:rgba(168,85,247,.12);border-color:var(--acc3)}
+
+/* KEYS TABLE */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;padding:6px 10px;font-family:'Share Tech Mono',monospace;font-size:7px;letter-spacing:2px;color:var(--muted);border-bottom:1px solid var(--border)}
+.tbl td{padding:8px 10px;font-family:'Share Tech Mono',monospace;font-size:9px;border-bottom:1px solid rgba(255,255,255,.04)}
+.tbl tr:hover td{background:rgba(168,85,247,.025)}
+.kb{padding:2px 7px;font-size:7px;letter-spacing:1px;border:1px solid}
+.kb.active{color:var(--ok);border-color:rgba(163,230,53,.35)}
+.kb.used{color:var(--warn);border-color:rgba(245,158,11,.3)}
+.kb.revoked{color:var(--danger);border-color:rgba(239,68,68,.25)}
+.key-txt{color:#fff;letter-spacing:2px;font-size:10px}
+
+/* SEARCH */
+.search-inp{flex:1;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.08);padding:9px 12px;font-family:'Share Tech Mono',monospace;font-size:11px;color:#fff;outline:none;letter-spacing:3px;transition:border-color .25s}
+.search-inp:focus{border-color:rgba(168,85,247,.4)}
+.search-inp::placeholder{color:rgba(255,255,255,.15);letter-spacing:1px;font-size:9px}
+
+/* ACTIVATIONS */
+.act-list{display:flex;flex-direction:column;gap:4px;max-height:200px;overflow-y:auto}
+.act-list::-webkit-scrollbar{width:2px}
+.act-list::-webkit-scrollbar-thumb{background:rgba(168,85,247,.25)}
+.act-row{display:flex;gap:10px;align-items:center;padding:6px 9px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.04);font-family:'Share Tech Mono',monospace;font-size:8px}
+.act-key{color:var(--acc3);letter-spacing:1px}
+.act-email{flex:1;color:var(--muted)}
+.act-game{color:rgba(216,180,254,.6);font-size:7px}
+.act-time{color:var(--muted);font-size:6px;white-space:nowrap}
+
+/* NOTIF */
+.notif{position:fixed;top:18px;right:18px;padding:10px 18px;background:rgba(5,5,5,.98);border:1px solid rgba(255,255,255,.1);font-family:'Share Tech Mono',monospace;font-size:9px;color:#fff;z-index:1000;transform:translateX(220%);transition:transform .35s cubic-bezier(.23,1,.32,1);backdrop-filter:blur(20px)}
+.notif::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--acc)}
+.notif.show{transform:translateX(0)}
+.notif.err::before{background:var(--danger)}.notif.ok-n::before{background:var(--ok)}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+<canvas id="bgCanvas"></canvas>
+<div class="scan"></div>
+<div class="vignette"></div>
+<div class="notif" id="notif"></div>
+
+<div class="wrap">
+  <header>
+    <div class="logo-wrap">
+      <img class="logo-img" src="videoframe_4128.png" alt="" onerror="this.style.display='none'">
+      <div class="logo">PHANTOM X<sub>ADMIN KEY PANEL</sub></div>
+    </div>
+    <a class="back" href="index.html">BACK TO SPOOFER</a>
+  </header>
+
+  <!-- LOGIN -->
+  <div id="loginScreen">
+    <div class="login-box">
+      <div class="login-title">ADMIN ACCESS</div>
+      <div class="login-sub">ENTER PASSWORD TO CONTINUE</div>
+      <input class="login-inp" id="passInput" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')login()">
+      <button class="btn-login" onclick="login()">ACCESS PANEL</button>
+      <div class="login-err" id="loginErr">ACCESS DENIED — INVALID CREDENTIALS</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="mainPanel">
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-n" id="stTotal">0</div><div class="stat-l">GENERATED</div></div>
+      <div class="stat-card"><div class="stat-n" id="stActive" style="color:var(--ok)">0</div><div class="stat-l">ACTIVE</div></div>
+      <div class="stat-card"><div class="stat-n" id="stUsed" style="color:var(--warn)">0</div><div class="stat-l">USED</div></div>
+      <div class="stat-card"><div class="stat-n" id="stRevoked" style="color:var(--danger)">0</div><div class="stat-l">REVOKED</div></div>
+    </div>
+
+    <div class="two-col">
+      <!-- GENERATOR -->
+      <div class="panel">
+        <div class="ptitle"><span class="ptitle-left">KEY GENERATOR</span></div>
+        <div class="gen-row">
+          <select class="sel" id="keyGame">
+            <option value="all">ALL GAMES</option>
+            <option value="valorant">VALORANT</option>
+            <option value="fortnite">FORTNITE</option>
+            <option value="warzone">WARZONE</option>
+            <option value="apex">APEX</option>
+            <option value="cs2">CS2</option>
+          </select>
+          <select class="sel" id="keyDur">
+            <option value="7">7 DAYS</option>
+            <option value="30">30 DAYS</option>
+            <option value="90">90 DAYS</option>
+            <option value="lifetime">LIFETIME</option>
+          </select>
+          <input class="inp-sm" id="keyQty" type="number" value="1" min="1" max="50" title="Quantity">
+          <button class="btn-gen" onclick="generateKeys()">GENERATE</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:3px;min-height:28px" id="genKeys"></div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:7px;color:var(--muted);margin-top:8px">Click a key to copy to clipboard</div>
+      </div>
+
+      <!-- SEARCH -->
+      <div class="panel">
+        <div class="ptitle"><span class="ptitle-left">KEY LOOKUP</span></div>
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <input class="search-inp" id="searchInp" type="text" placeholder="XXXX-XXXX-XXXX-XXXX">
+          <button class="btn-gen" onclick="searchKey()">SEARCH</button>
+        </div>
+        <div id="searchRes" style="font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--muted)">Enter a key to check its status</div>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="panel" style="margin-bottom:10px">
+      <div class="ptitle">
+        <span class="ptitle-left">ALL KEYS</span>
+        <div style="display:flex;gap:5px">
+          <button class="btn-sm" onclick="loadKeys()">REFRESH</button>
+          <button class="btn-sm-rev" onclick="revokeAll()">REVOKE ALL</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="tbl">
+          <thead><tr>
+            <th>KEY</th><th>GAME</th><th>DURATION</th><th>STATUS</th><th>CREATED</th><th>ACTIONS</th>
+          </tr></thead>
+          <tbody id="tblBody">
+            <tr><td colspan="6" style="opacity:.3;text-align:center;padding:16px;font-family:'Share Tech Mono',monospace;font-size:8px">Loading from Firestore...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ACTIVATIONS -->
+    <div class="panel">
+      <div class="ptitle"><span class="ptitle-left">RECENT ACTIVATIONS</span></div>
+      <div class="act-list" id="actList">
+        <div style="opacity:.3;font-family:'Share Tech Mono',monospace;font-size:8px;padding:6px">Loading activations...</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script>
+// ─── CONFIG ───────────────────────────────────────────────────
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyATtVZhPIHeHWgX7HzZX4YG11tkoKcPRtE",
+  authDomain: "spoofer-project.firebaseapp.com",
+  projectId: "spoofer-project",
+  storageBucket: "spoofer-project.firebasestorage.app",
+  messagingSenderId: "1063312962986",
+  appId: "1:1063312962986:web:55ab433925fa714a4ee7d3"
+};
+const ADMIN_PASSWORD = "phantom2024"; // CHANGE THIS
+// ──────────────────────────────────────────────────────────────
+
+firebase.initializeApp(FIREBASE_CONFIG);
+const db = firebase.firestore();
+
+// ── CURSOR ────────────────────────────────────────────────────
+const cur = document.getElementById('cur'), ring = document.getElementById('cur-ring');
+document.addEventListener('mousemove', e => {
+  cur.style.left=e.clientX+'px'; cur.style.top=e.clientY+'px';
+  ring.style.left=e.clientX+'px'; ring.style.top=e.clientY+'px';
+});
+
+// ── PARTICLES — 60 pts ────────────────────────────────────────
+const canvas = document.getElementById('bgCanvas'), ctx = canvas.getContext('2d');
+let W = canvas.width = innerWidth, H = canvas.height = innerHeight;
+window.addEventListener('resize', () => { W=canvas.width=innerWidth; H=canvas.height=innerHeight; });
+const PCOLS = ['#ffffff','#a855f7','#7c3aed','#d8b4fe','#ffffff','#ffffff'];
+const pts = [];
+for (let i=0;i<60;i++){
+  const bvx=(Math.random()-.5)*.22, bvy=(Math.random()-.5)*.22;
+  pts.push({x:Math.random()*W,y:Math.random()*H,vx:bvx,vy:bvy,bvx,bvy,r:Math.random()*1.1+.2,a:Math.random()*.3+.05,c:PCOLS[Math.floor(Math.random()*PCOLS.length)]});
+}
+let mx=-999,my=-999;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+function drawP(){
+  ctx.clearRect(0,0,W,H);
+  pts.forEach(p=>{
+    const dx=p.x-mx,dy=p.y-my,d=Math.sqrt(dx*dx+dy*dy);
+    if(d<100&&d>0){const f=(100-d)/100*.35;p.vx+=dx/d*f;p.vy+=dy/d*f;}
+    p.vx=p.vx*.98+p.bvx*.02;p.vy=p.vy*.98+p.bvy*.02;
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.c;ctx.globalAlpha=p.a;ctx.fill();ctx.globalAlpha=1;
+  });
+  for(let i=0;i<pts.length;i++){for(let j=i+1;j<pts.length;j++){
+    const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);
+    if(d<110){
+      ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);
+      ctx.strokeStyle=pts[i].c!=='#ffffff'?'#a855f7':'#ffffff';
+      ctx.globalAlpha=(1-d/110)*.05;ctx.lineWidth=.5;ctx.stroke();ctx.globalAlpha=1;
+    }
+  }}
+  requestAnimationFrame(drawP);
+}
+drawP();
+
+// ── NOTIF ─────────────────────────────────────────────────────
+function showNotif(msg, cls='') {
+  const n=document.getElementById('notif');
+  n.textContent=msg; n.className='notif '+cls;
+  n.classList.add('show'); setTimeout(()=>n.classList.remove('show'),3500);
+}
+
+// ── LOGIN ─────────────────────────────────────────────────────
+function login() {
+  if (document.getElementById('passInput').value === ADMIN_PASSWORD) {
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('mainPanel').style.display='block';
+    loadKeys(); loadActivations();
+    showNotif('ADMIN ACCESS GRANTED','ok-n');
+  } else {
+    document.getElementById('loginErr').style.display='block';
+    document.getElementById('passInput').value='';
+    setTimeout(()=>document.getElementById('loginErr').style.display='none',3000);
+  }
+}
+
+// ── KEYS ──────────────────────────────────────────────────────
+let allKeys = [];
+function genStr(){ return Array.from({length:4},()=>Math.random().toString(36).slice(2,6).toUpperCase()).join('-'); }
+
+async function generateKeys() {
+  const game = document.getElementById('keyGame').value;
+  const dur  = document.getElementById('keyDur').value;
+  const qty  = Math.min(parseInt(document.getElementById('keyQty').value)||1, 50);
+  const cont = document.getElementById('genKeys'); cont.innerHTML='';
+
+  for (let i=0;i<qty;i++) {
+    const key = genStr();
+    try {
+      await db.collection('keys').add({
+        key, game, duration: dur,
+        status: 'active', active: true,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    } catch(e) { console.warn('Firestore write error', e); }
+
+    const el = document.createElement('div');
+    el.className = 'gen-key'; el.textContent = key;
+    el.onclick = () => { navigator.clipboard.writeText(key); showNotif('COPIED: '+key,'ok-n'); };
+    cont.appendChild(el);
+  }
+  showNotif(qty + ' KEY(S) GENERATED','ok-n');
+  setTimeout(loadKeys, 1000);
+}
+
+async function loadKeys() {
+  try {
+    const snap = await db.collection('keys').orderBy('createdAt','desc').limit(80).get();
+    allKeys = snap.docs.map(d => ({id:d.id,...d.data()}));
+  } catch(e) {
+    allKeys = [
+      {id:'1',key:'DEMO-KEY1-ABCD-1234',game:'all',duration:'30',status:'active',active:true,createdAt:null},
+      {id:'2',key:'DEMO-KEY2-EFGH-5678',game:'valorant',duration:'lifetime',status:'used',active:false,createdAt:null},
+      {id:'3',key:'DEMO-KEY3-IJKL-9012',game:'cs2',duration:'7',status:'revoked',active:false,createdAt:null},
+    ];
+  }
+  renderKeys(allKeys); updateStats();
+}
+
+function renderKeys(keys) {
+  const tbody = document.getElementById('tblBody');
+  if (!keys.length) {
+    tbody.innerHTML='<tr><td colspan="6" style="opacity:.3;text-align:center;padding:14px;font-family:\'Share Tech Mono\',monospace;font-size:8px">No keys found</td></tr>';
+    return;
+  }
+  tbody.innerHTML = keys.map(k => `
+    <tr>
+      <td class="key-txt">${k.key}</td>
+      <td style="color:var(--muted);text-transform:uppercase;font-size:8px">${k.game||'ALL'}</td>
+      <td style="color:var(--muted);font-size:8px">${k.duration==='lifetime'?'LIFETIME':(k.duration||'?')+' DAYS'}</td>
+      <td><span class="kb ${k.status||'active'}">${(k.status||'active').toUpperCase()}</span></td>
+      <td style="color:var(--muted);font-size:7px">${k.createdAt?.toDate?.()?.toLocaleDateString()||'—'}</td>
+      <td style="white-space:nowrap">
+        <button class="btn-sm" onclick="copyKey('${k.key}')">COPY</button>
+        <button class="btn-sm-rev" onclick="revokeKey('${k.id}','${k.key}')">REVOKE</button>
+      </td>
+    </tr>`).join('');
+}
+
+function updateStats() {
+  document.getElementById('stTotal').textContent   = allKeys.length;
+  document.getElementById('stActive').textContent  = allKeys.filter(k=>k.status==='active').length;
+  document.getElementById('stUsed').textContent    = allKeys.filter(k=>k.status==='used').length;
+  document.getElementById('stRevoked').textContent = allKeys.filter(k=>k.status==='revoked').length;
+}
+
+function copyKey(key) { navigator.clipboard.writeText(key); showNotif('COPIED: '+key,'ok-n'); }
+
+async function revokeKey(id, key) {
+  try {
+    await db.collection('keys').doc(id).update({status:'revoked',active:false});
+    showNotif('KEY REVOKED: '+key);
+    loadKeys();
+  } catch(e) { showNotif('REVOKE FAILED','err'); }
+}
+
+async function revokeAll() {
+  if (!confirm('Revoke ALL active keys? This cannot be undone.')) return;
+  const active = allKeys.filter(k=>k.status==='active');
+  if (!active.length) { showNotif('NO ACTIVE KEYS'); return; }
+  const batch = db.batch();
+  active.forEach(k => batch.update(db.collection('keys').doc(k.id), {status:'revoked',active:false}));
+  try { await batch.commit(); showNotif('ALL KEYS REVOKED'); loadKeys(); }
+  catch(e) { showNotif('BATCH REVOKE FAILED','err'); }
+}
+
+function searchKey() {
+  const q = document.getElementById('searchInp').value.toUpperCase().trim();
+  const found = allKeys.find(k => k.key === q);
+  const el = document.getElementById('searchRes');
+  if (found) {
+    el.innerHTML = `
+      <div style="color:var(--ok);margin-bottom:5px;letter-spacing:2px;font-size:8px">KEY FOUND</div>
+      <div>Key: <span style="color:#fff;letter-spacing:2px">${found.key}</span></div>
+      <div style="margin-top:3px;opacity:.7">Game: ${(found.game||'ALL').toUpperCase()} — Duration: ${found.duration==='lifetime'?'LIFETIME':found.duration+' DAYS'}</div>
+      <div style="margin-top:3px">Status: <span class="kb ${found.status||'active'}">${(found.status||'active').toUpperCase()}</span></div>`;
+  } else {
+    el.innerHTML = `<span style="color:var(--danger)">KEY NOT FOUND IN DATABASE</span>`;
+  }
+}
+
+// ── ACTIVATIONS ───────────────────────────────────────────────
+async function loadActivations() {
+  const el = document.getElementById('actList');
+  try {
+    const snap = await db.collection('activations').orderBy('timestamp','desc').limit(25).get();
+    if (snap.empty) { el.innerHTML='<div style="opacity:.3;font-family:\'Share Tech Mono\',monospace;font-size:8px;padding:6px">No activations yet</div>'; return; }
+    el.innerHTML = snap.docs.map(d => {
+      const x=d.data();
+      return `<div class="act-row">
+        <span class="act-key">${x.key||'???'}</span>
+        <span class="act-email">${x.email||'—'}</span>
+        <span class="act-game">${(x.game||'all').toUpperCase()}</span>
+        <span class="act-time">${x.timestamp?.toDate?.()?.toLocaleString()||'—'}</span>
+      </div>`;
+    }).join('');
+  } catch(e) {
+    el.innerHTML='<div style="opacity:.3;font-family:\'Share Tech Mono\',monospace;font-size:8px;padding:6px">Configure Firestore to see activations</div>';
+  }
+}
+
+// Real-time listener
+try {
+  db.collection('activations').orderBy('timestamp','desc').limit(1).onSnapshot(snap => {
+    snap.docChanges().forEach(c => {
+      if (c.type==='added' && c.doc.data().timestamp) { loadActivations(); showNotif('NEW ACTIVATION','ok-n'); }
+    });
+  });
+} catch(e) {}
+</script>
+</body>
+</html>
